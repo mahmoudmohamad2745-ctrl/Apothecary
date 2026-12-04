@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#2e7d32">
+<title>دفتر العطارة</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"Segoe UI",Tahoma,sans-serif;background:#f4f6f8;color:#222;padding-bottom:90px}
+header{background:linear-gradient(135deg,#2e7d32,#66bb6a);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:10;box-shadow:0 2px 8px rgba(0,0,0,.15);display:flex;justify-content:space-between;align-items:center}
+header .brand{font-size:17px;font-weight:bold}
+header .userbox{font-size:12px;background:rgba(255,255,255,.2);padding:6px 10px;border-radius:20px;display:flex;align-items:center;gap:6px}
+.container{padding:12px;max-width:600px;margin:auto}
+input,textarea,button,select{font-family:inherit;font-size:16px}
+.field{margin-bottom:10px}
+.field label{display:block;margin-bottom:4px;font-size:14px;color:#555;font-weight:600}
+.field input,.field textarea,.field select{width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;background:#fff}
+.btn{width:100%;padding:14px;border:none;border-radius:10px;font-weight:bold;font-size:16px;cursor:pointer;margin-top:6px}
+.btn-primary{background:#2e7d32;color:#fff}
+.btn-secondary{background:#fff;color:#2e7d32;border:1.5px solid #2e7d32}
+.btn-excel{background:#1d6f42;color:#fff}
+.btn-csv{background:#0288d1;color:#fff}
+.btn-danger{background:#c62828;color:#fff}
+.search{width:100%;padding:12px;border-radius:10px;border:1px solid #ccc;margin-bottom:12px}
+.card{background:#fff;border-radius:12px;padding:12px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.08);display:flex;justify-content:space-between;align-items:center;gap:10px}
+.card .thumb{width:60px;height:60px;border-radius:10px;object-fit:cover;flex-shrink:0;background:#f0f0f0;border:1px solid #eee}
+.card .info{flex:1;min-width:0}
+.card .name{font-weight:bold;font-size:16px;margin-bottom:2px}
+.card .bc{font-family:monospace;color:#2e7d32;font-size:14px;direction:ltr;text-align:right}
+.card .note{font-size:12px;color:#777;margin-top:2px}
+.card .actions{display:flex;flex-direction:column;gap:6px}
+.icon-btn{background:#f0f0f0;border:none;border-radius:8px;padding:8px 10px;font-size:16px;cursor:pointer}
+.icon-btn.del{background:#ffebee}
+.empty{text-align:center;color:#999;padding:40px 20px;font-size:15px}
+.tab-bar{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #e0e0e0;z-index:20;box-shadow:0 -2px 8px rgba(0,0,0,.06)}
+.tab{flex:1;padding:10px 2px;text-align:center;border:none;background:none;font-size:11px;color:#888;cursor:pointer;font-weight:600}
+.tab.active{color:#2e7d32}
+.tab .ic{display:block;font-size:20px;margin-bottom:2px}
+.hidden{display:none!important}
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#323232;color:#fff;padding:10px 18px;border-radius:8px;font-size:14px;z-index:100;opacity:0;transition:opacity .3s;pointer-events:none;max-width:90%;text-align:center}
+.toast.show{opacity:1}
+.count{font-size:13px;color:#666;margin-bottom:8px;text-align:center}
+.badge{display:inline-block;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:bold}
+.badge.dev{background:#e3f2fd;color:#1565c0}
+.badge.manager{background:#fff3e0;color:#e65100}
+.warn-box{background:#fff8e1;border-right:4px solid #ffa000;padding:10px 12px;border-radius:8px;font-size:12px;margin-bottom:12px;color:#6d4c00;line-height:1.6}
+.info-box{background:#e8f5e9;border-right:4px solid #2e7d32;padding:10px 12px;border-radius:8px;font-size:12px;margin-bottom:12px;color:#1b5e20;line-height:1.7}
+.status-line{font-size:12px;text-align:center;margin-top:8px;padding:6px 10px;border-radius:8px}
+.status-line.ok{background:#e8f5e9;color:#1b5e20}
+.status-line.warn{background:#fff8e1;color:#6d4c00}
+.status-line.err{background:#ffebee;color:#b71c1c}
+
+.img-preview-wrap{margin-bottom:10px;padding:10px;background:#f9f9f9;border-radius:12px;border:1.5px dashed #ccc;text-align:center}
+.img-preview-wrap img{max-width:150px;max-height:150px;border-radius:10px;display:block;margin:0 auto 8px;object-fit:cover}
+.img-remove-btn{background:#fff;color:#c62828;border:1.5px solid #c62828;border-radius:8px;padding:8px 14px;font-size:14px;cursor:pointer;font-weight:600}
+
+.cat-buttons{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.cat-btn{aspect-ratio:1;border-radius:22px;border:2px solid #e0e0e0;background:#fff;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#555;transition:all .25s ease;padding:10px;box-shadow:0 4px 12px rgba(0,0,0,.06)}
+.cat-btn .ic{font-size:56px;line-height:1}
+.cat-btn .lbl{font-size:19px;font-weight:bold}
+.cat-btn .num{font-size:13px;background:#f0f0f0;color:#666;padding:3px 12px;border-radius:12px;font-weight:600}
+.cat-btn:active{transform:scale(.97);box-shadow:0 2px 6px rgba(0,0,0,.1)}
+
+.cat-header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.back-btn{background:#fff;border:1.5px solid #ddd;border-radius:12px;padding:10px 14px;font-size:20px;cursor:pointer;color:#555;flex-shrink:0}
+.back-btn:active{background:#f0f0f0}
+.cat-header h2{margin:0;font-size:20px;color:#2e7d32}
+
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal-box{background:#fff;border-radius:16px;padding:22px;max-width:380px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.modal-box h3{margin:0 0 12px;font-size:18px;color:#333}
+.modal-box p{margin:0;color:#555;font-size:15px;line-height:1.6}
+.modal-actions{display:flex;gap:10px;margin-top:20px}
+.modal-actions .btn{margin-top:0;padding:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">🌿 دفتر العطارة</div>
+  <div class="userbox" id="userbox"><span>زائر</span></div>
+</header>
+<div class="container">
+
+<section id="view-categories">
+  <h2 style="text-align:center;color:#666;margin:10px 0 6px;font-size:18px">اختر القسم</h2>
+  <div class="cat-buttons">
+    <button class="cat-btn" onclick="openCategory('ياميش')">
+      <span class="ic">🌰</span>
+      <span class="lbl">الياميش</span>
+      <span class="num" id="cnt-yamesh">0</span>
+    </button>
+    <button class="cat-btn" onclick="openCategory('عطارة')">
+      <span class="ic">🌿</span>
+      <span class="lbl">العطارة</span>
+      <span class="num" id="cnt-attara">0</span>
+    </button>
+  </div>
+</section>
+
+<section id="view-category" class="hidden">
+  <div class="cat-header">
+    <button class="back-btn" onclick="goBackTo('categories')">←</button>
+    <h2 id="category-title"></h2>
+  </div>
+  <input type="text" class="search" id="cat-search" placeholder="🔍 ابحث في القسم بالاسم أو الباركود">
+  <div class="count" id="cat-count"></div>
+  <div id="cat-list"></div>
+</section>
+
+<section id="view-add" class="hidden">
+  <h3 id="form-title" style="margin-top:0">➕ إضافة صنف جديد</h3>
+  <div class="field"><label>القسم *</label>
+    <select id="f-category">
+      <option value="عطارة">🌿 العطارة</option>
+      <option value="ياميش">🌰 الياميش</option>
+    </select>
+  </div>
+  <div class="field"><label>اسم الصنف *</label><input type="text" id="f-name" placeholder="مثال: كراوية - 100 جرام"></div>
+  <div class="field"><label>الباركود</label><input type="text" id="f-barcode" inputmode="numeric" placeholder="اكتبه هنا" dir="ltr"></div>
+  <div class="field"><label>ملاحظات / سعر (اختياري)</label><input type="text" id="f-note" placeholder="مثال: رف 3 - 15ج"></div>
+
+  <div class="field">
+    <label>صورة المنتج (اختياري)</label>
+    <div id="image-preview-wrap" class="img-preview-wrap hidden">
+      <img id="image-preview" src="" alt="معاينة">
+      <button type="button" class="img-remove-btn" onclick="removeImage()">🗑️ إزالة الصورة</button>
+    </div>
+    <label class="btn btn-secondary" style="display:block;text-align:center">
+      📷 اختيار صورة من الجهاز
+      <input type="file" accept="image/*" id="f-image" style="display:none" onchange="handleImageSelect(event)">
+    </label>
+    <div style="font-size:11px;color:#888;margin-top:6px;text-align:center">الصورة بتتصغّر تلقائي عشان متاكلش مساحة التخزين</div>
+  </div>
+
+  <button class="btn btn-primary" onclick="saveItem()">💾 حفظ الصنف</button>
+  <button class="btn btn-secondary hidden" id="btn-cancel" onclick="cancelEdit()">إلغاء التعديل</button>
+
+  <hr style="margin:18px 0;border:none;border-top:1px solid #ddd">
+  <h4 style="margin:8px 0 6px;color:#1d6f42">📊 تصدير واستيراد Excel</h4>
+  <div class="info-box">
+    الأعمدة في الملف: <b>القسم | اسم الصنف | الباركود | ملاحظات</b><br>
+    ملاحظة: الصور مش بتتصدّر في Excel (بتفضل محفوظة على الجهاز بس).
+  </div>
+  <button class="btn btn-excel" onclick="exportExcel()" id="btn-excel-export">📤 تصدير Excel</button>
+  <label class="btn btn-excel" style="display:block;text-align:center;margin-top:8px">
+    📥 استيراد Excel / CSV
+    <input type="file" accept=".xlsx,.xls,.csv,text/csv" id="import-excel" style="display:none" onchange="importFile(event)">
+  </label>
+  <div class="status-line" id="excel-status">⏳ جاري تحميل مكتبة Excel...</div>
+  <button class="btn btn-csv" onclick="exportCSV()" style="margin-top:12px">📤 تصدير CSV (بديل مضمون)</button>
+</section>
+
+<section id="view-users" class="hidden">
+  <h3 style="margin-top:0">👥 إدارة المستخدمين</h3>
+  <div class="warn-box">⚠️ كلمات السر محفوظة على المتصفح بس. مناسب للاستخدام الداخلي.</div>
+  <div id="users-list"></div>
+  <hr style="margin:18px 0;border:none;border-top:1px solid #ddd">
+  <h4>➕ إضافة مستخدم</h4>
+  <div class="field"><label>اسم المستخدم (للدخول)</label><input id="nu-username" placeholder="بالانجليزي بدون مسافات" dir="ltr"></div>
+  <div class="field"><label>الاسم المعروض</label><input id="nu-name" placeholder="مثال: أحمد"></div>
+  <div class="field"><label>كلمة السر</label><input id="nu-pass" type="text" placeholder="حاجة صعبة شوية" dir="ltr"></div>
+  <div class="field"><label>الدور</label>
+    <select id="nu-role">
+      <option value="manager">مدير (يضيف/يعدل أصناف)</option>
+      <option value="dev">مطور (كل الصلاحيات)</option>
+    </select>
+  </div>
+  <button class="btn btn-primary" onclick="addUser()">حفظ المستخدم</button>
+  <hr style="margin:18px 0;border:none;border-top:1px solid #ddd">
+  <button class="btn btn-danger" onclick="resetAllData()">🗑️ مسح كل بيانات الموقع</button>
+</section>
+
+<section id="view-login" class="hidden">
+  <h3 style="margin-top:0">🔑 تسجيل الدخول</h3>
+  <div class="field"><label>اسم المستخدم</label><input id="login-user" type="text" dir="ltr" autocomplete="username"></div>
+  <div class="field"><label>كلمة السر</label><input id="login-pass" type="password" dir="ltr" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+  <button class="btn btn-primary" onclick="doLogin()">دخول</button>
+  <button class="btn btn-secondary" onclick="goBackTo('categories')">رجوع للتصفح كزائر</button>
+</section>
+
+</div>
+
+<div class="tab-bar" id="tab-bar"></div>
+<div class="toast" id="toast"></div>
+
+<div class="modal-overlay hidden" id="confirm-modal">
+  <div class="modal-box">
+    <h3 id="confirm-title">تأكيد</h3>
+    <p id="confirm-msg"></p>
+    <div id="confirm-input-wrap" class="hidden">
+      <input type="password" id="confirm-input" placeholder="كلمة السر" dir="ltr" style="width:100%;padding:12px;border:1px solid #ccc;border-radius:10px;margin-top:12px;font-size:15px" onkeydown="if(event.key==='Enter')doConfirm()">
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary" onclick="closeConfirm()">إلغاء</button>
+      <button type="button" class="btn btn-primary" onclick="doConfirm()">حسناً</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const K_ITEMS='attara_items_v1';
+const K_USERS='attara_users_v1';
+const K_SESSION='attara_session_v1';
+
+let items=JSON.parse(localStorage.getItem(K_ITEMS)||'[]');
+let users=loadUsers();
+let currentUser=getSession();
+let editId=null;
+let currentCategory=null;
+let currentView='categories';
+let currentImageData=null;
+
+items.forEach(it=>{ if(!it.category) it.category='عطارة'; });
+localStorage.setItem(K_ITEMS, JSON.stringify(items));
+
+function loadUsers(){
+  const raw=localStorage.getItem(K_USERS);
+  if(!raw){
+    const defaults=[
+      {id:'1',username:'developer',password:'dev@2024',name:'المطور',role:'dev'},
+      {id:'2',username:'manager',password:'mgr@2024',name:'المدير',role:'manager'}
+    ];
+    localStorage.setItem(K_USERS,JSON.stringify(defaults));
+    return defaults;
+  }
+  try{return JSON.parse(raw);}catch{return [];}
+}
+function saveUsers(){localStorage.setItem(K_USERS,JSON.stringify(users));}
+function saveItems(){localStorage.setItem(K_ITEMS,JSON.stringify(items));}
+function getSession(){try{return JSON.parse(localStorage.getItem(K_SESSION)||'null');}catch{return null;}}
+function saveSession(u){localStorage.setItem(K_SESSION,JSON.stringify(u));currentUser=u;}
+function clearSession(){localStorage.removeItem(K_SESSION);currentUser=null;}
+
+function isManager(){return currentUser && (currentUser.role==='manager'||currentUser.role==='dev');}
+function isDev(){return currentUser && currentUser.role==='dev';}
+
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2800);}
+function esc(s){return(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function roleLabel(r){return r==='dev'?'مطور':'مدير';}
+function roleBadge(r){return `<span class="badge ${r}">${roleLabel(r)}</span>`;}
+
+let confirmCallback=null;
+function showConfirm(msg, cb, opts){
+  opts=opts||{};
+  document.getElementById('confirm-title').textContent=opts.title||'تأكيد';
+  document.getElementById('confirm-msg').textContent=msg;
+  const wrap=document.getElementById('confirm-input-wrap');
+  const input=document.getElementById('confirm-input');
+  if(opts.requirePassword){
+    wrap.classList.remove('hidden');
+    input.value='';
+    setTimeout(()=>input.focus(),150);
+  }else{
+    wrap.classList.add('hidden');
+  }
+  confirmCallback=cb;
+  document.getElementById('confirm-modal').classList.remove('hidden');
+}
+function doConfirm(){
+  const cb=confirmCallback;
+  const wrap=document.getElementById('confirm-input-wrap');
+  let pwd=null;
+  if(!wrap.classList.contains('hidden')) pwd=document.getElementById('confirm-input').value;
+  closeConfirm();
+  if(typeof cb==='function') cb(pwd);
+}
+function closeConfirm(){
+  document.getElementById('confirm-modal').classList.add('hidden');
+  confirmCallback=null;
+}
+
+/* ============ نظام التنقل بـ History API ============ */
+const ALL_VIEWS=['categories','category','add','users','login'];
+
+function buildHash(view, category){
+  return '#v=' + view + (category ? '&c=' + encodeURIComponent(category) : '');
+}
+
+function applyView(view, category){
+  currentView = view;
+  currentCategory = category || null;
+
+  ALL_VIEWS.forEach(x=>document.getElementById('view-'+x).classList.toggle('hidden', x!==view));
+  updateActiveTab();
+
+  if(view === 'category') renderCategoryItems();
+  if(view === 'users') renderUsers();
+}
+
+function navigate(view, category, replace){
+  // تحقق نهائي
+  if(view === 'add' && !isManager()) view = 'login';
+  if(view === 'users' && !isDev()) view = 'categories';
+  if(view === 'category' && !category) view = 'categories';
+  if(view === 'categories') category = null;
+
+  const hash = buildHash(view, category);
+  const state = {view:view, category:category};
+
+  try{
+    if(replace){
+      history.replaceState(state, '', hash);
+    }else{
+      if(location.hash === hash){
+        // موجود بالفعل — منضيفش نسخة مكررة
+        applyView(view, category);
+        return;
+      }
+      history.pushState(state, '', hash);
+    }
+  }catch(e){ console.warn('history error', e); }
+
+  applyView(view, category);
+}
+
+// المستخدم بيتنقل (تاب/زرار قسم/إلخ) → نضيف خطوة جديدة
+function switchView(v){
+  if(v === 'add' && !isManager()){ toast('سجل دخول كمشرف الأول'); v = 'login'; }
+  if(v === 'users' && !isDev()){ toast('صلاحية مطور فقط'); v = 'categories'; }
+
+  let cat = null;
+  if(v === 'category'){
+    if(!currentCategory){ v = 'categories'; }
+    else { cat = currentCategory; }
+  }
+
+  navigate(v, cat, false);
+}
+
+// رجوع مبرمج (بعد حفظ/إلغاء/دخول/خروج) → بيستبدل الحالة الحالية
+function goBackTo(v, cat){
+  if(v === 'categories') currentCategory = null;
+  else if(cat !== undefined) currentCategory = cat;
+  navigate(v, currentCategory, true);
+}
+
+function openCategory(cat){
+  currentCategory = cat;
+  document.getElementById('category-title').textContent = cat;
+  document.getElementById('cat-search').value = '';
+  navigate('category', cat, false);
+}
+
+// زر الرجوع في المتصفح/التليفون
+window.addEventListener('popstate', function(e){
+  const state = e.state;
+  if(state && state.view){
+    applyView(state.view, state.category || null);
+  }
+  // لو مفيش state (خارج أول خطوة) → سيب المتصفح يخرج من الموقع
+});
+
+/* ============ الهيدر والتابس ============ */
+function renderHeader(){
+  const box=document.getElementById('userbox');
+  if(currentUser){
+    box.innerHTML=`<span>${esc(currentUser.name)}</span>${roleBadge(currentUser.role)}`;
+  }else{
+    box.innerHTML='<span>زائر</span>';
+  }
+}
+function renderTabs(){
+  const bar=document.getElementById('tab-bar');
+  let html='';
+  html+=`<button class="tab" data-view="categories" onclick="switchView('categories')"><span class="ic">🏠</span>الأقسام</button>`;
+  if(isManager()) html+=`<button class="tab" data-view="add" onclick="switchView('add')"><span class="ic">➕</span>إضافة</button>`;
+  if(isDev()) html+=`<button class="tab" data-view="users" onclick="switchView('users')"><span class="ic">👥</span>مستخدمين</button>`;
+  if(currentUser) html+=`<button class="tab" onclick="doLogout()"><span class="ic">🚪</span>خروج</button>`;
+  else html+=`<button class="tab" data-view="login" onclick="switchView('login')"><span class="ic">🔑</span>دخول</button>`;
+  bar.innerHTML=html;
+  updateActiveTab();
+}
+function updateActiveTab(){
+  document.querySelectorAll('.tab').forEach(b=>{
+    const dv=b.dataset.view;
+    if(!dv){b.classList.remove('active');return;}
+    let isActive=(dv===currentView)||(dv==='categories'&&currentView==='category');
+    b.classList.toggle('active',isActive);
+  });
+}
+
+/* ============ الدخول والخروج ============ */
+function doLogin(){
+  const u=document.getElementById('login-user').value.trim().toLowerCase();
+  const p=document.getElementById('login-pass').value;
+  if(!u||!p){toast('اكتب اسم المستخدم والباسورد');return;}
+  const found=users.find(x=>x.username===u&&x.password===p);
+  if(!found){toast('بيانات غلط');return;}
+  saveSession({id:found.id,username:found.username,name:found.name,role:found.role});
+  document.getElementById('login-user').value='';
+  document.getElementById('login-pass').value='';
+  renderHeader();renderTabs();updateCategoryCounts();
+  toast('أهلاً '+found.name+' 👋');
+  goBackTo('categories');
+}
+function doLogout(){
+  showConfirm('هل تريد تسجيل الخروج؟', function(){
+    clearSession();
+    renderHeader();renderTabs();
+    goBackTo('categories');
+    toast('تم الخروج');
+  });
+}
+
+/* ============ عرض الأصناف ============ */
+function updateCategoryCounts(){
+  const counts={'ياميش':0,'عطارة':0};
+  items.forEach(it=>{if(counts[it.category]!==undefined)counts[it.category]++;});
+  document.getElementById('cnt-yamesh').textContent=counts['ياميش'];
+  document.getElementById('cnt-attara').textContent=counts['عطارة'];
+}
+function renderCategoryItems(){
+  if(!currentCategory){
+    // حالة شاذة — نرجع للأقسام بأمان
+    applyView('categories', null);
+    return;
+  }
+  document.getElementById('category-title').textContent=currentCategory;
+  const q=document.getElementById('cat-search').value.trim().toLowerCase();
+  const list=document.getElementById('cat-list');
+  const filtered=items.filter(it=>{
+    if(it.category!==currentCategory)return false;
+    if(q&&!(it.name.toLowerCase().includes(q)||(it.barcode||'').toLowerCase().includes(q)))return false;
+    return true;
+  });
+  document.getElementById('cat-count').textContent='عدد الأصناف: '+filtered.length;
+  if(!filtered.length){list.innerHTML='<div class="empty">لا توجد أصناف هنا</div>';return;}
+  const canEdit=isManager();
+  list.innerHTML=filtered.map(it=>`
+  <div class="card">
+    ${it.image?`<img class="thumb" src="${it.image}" alt="">`:''}
+    <div class="info">
+      <div class="name">${esc(it.name)}</div>
+      ${it.barcode?`<div class="bc">${esc(it.barcode)}</div>`:''}
+      ${it.note?`<div class="note">${esc(it.note)}</div>`:''}
+    </div>
+    ${canEdit?`<div class="actions">
+      <button class="icon-btn" onclick="editItem('${it.id}')">✏️</button>
+      <button class="icon-btn del" onclick="delItem('${it.id}')">🗑️</button>
+    </div>`:''}
+  </div>`).join('');
+}
+
+/* ============ الصور ============ */
+function handleImageSelect(e){
+  const file=e.target.files[0];
+  if(!file)return;
+  if(!file.type.startsWith('image/')){toast('اختار صورة من فضلك');e.target.value='';return;}
+  const reader=new FileReader();
+  reader.onload=function(ev){
+    compressImage(ev.target.result,function(compressed){
+      currentImageData=compressed;
+      document.getElementById('image-preview').src=compressed;
+      document.getElementById('image-preview-wrap').classList.remove('hidden');
+      toast('✅ تم اختيار الصورة');
+    });
+  };
+  reader.onerror=function(){toast('خطأ في قراءة الصورة');};
+  reader.readAsDataURL(file);
+  e.target.value='';
+}
+function compressImage(dataUrl, cb){
+  const img=new Image();
+  img.onload=function(){
+    try{
+      const maxSize=300;
+      let w=img.width, h=img.height;
+      if(w>h&&w>maxSize){h=Math.round(h*(maxSize/w));w=maxSize;}
+      else if(h>w&&h>maxSize){w=Math.round(w*(maxSize/h));h=maxSize;}
+      else if(w===h&&w>maxSize){w=h=maxSize;}
+      const canvas=document.createElement('canvas');
+      canvas.width=w;canvas.height=h;
+      const ctx=canvas.getContext('2d');
+      ctx.drawImage(img,0,0,w,h);
+      cb(canvas.toDataURL('image/jpeg',0.72));
+    }catch(err){cb(dataUrl);}
+  };
+  img.onerror=function(){toast('تعذر قراءة الصورة');};
+  img.src=dataUrl;
+}
+function removeImage(){
+  currentImageData=null;
+  document.getElementById('image-preview').src='';
+  document.getElementById('image-preview-wrap').classList.add('hidden');
+}
+function resetImageField(){
+  currentImageData=null;
+  document.getElementById('image-preview').src='';
+  document.getElementById('image-preview-wrap').classList.add('hidden');
+}
+
+/* ============ حفظ صنف ============ */
+function saveItem(){
+  if(!isManager()){toast('غير مصرح');return;}
+  const category=document.getElementById('f-category').value;
+  const name=document.getElementById('f-name').value.trim();
+  const barcode=document.getElementById('f-barcode').value.trim();
+  const note=document.getElementById('f-note').value.trim();
+  if(!name){toast('اكتب اسم الصنف');return;}
+
+  if(barcode){
+    const duplicate=items.find(x=>x.barcode===barcode && x.id!==editId);
+    if(duplicate){
+      toast('⚠️ الباركود ده مسجل قبل كده للصنف: '+duplicate.name);
+      return;
+    }
+  }
+
+  const wasEditing=!!editId;
+  let backupItem=null, backupIndex=-1;
+
+  if(editId){
+    backupIndex=items.findIndex(x=>x.id===editId);
+    if(backupIndex>=0){
+      backupItem=JSON.parse(JSON.stringify(items[backupIndex]));
+      Object.assign(items[backupIndex],{category,name,barcode,note,image:currentImageData||null});
+    }
+    editId=null;
+  }else{
+    items.unshift({id:Date.now().toString(),category,name,barcode,note,image:currentImageData||null});
+  }
+
+  try{
+    saveItems();
+  }catch(e){
+    if(wasEditing && backupItem && backupIndex>=0){items[backupIndex]=backupItem;}
+    else{items.shift();}
+    toast('⚠️ مساحة التخزين امتلأت! امسح بعض الصور أو الأصناف');
+    return;
+  }
+
+  toast(wasEditing?'تم التعديل ✅':'تمت الإضافة ✅');
+  updateCategoryCounts();clearForm();
+  if(currentCategory){goBackTo('category', currentCategory);}
+  else{goBackTo('categories');}
+}
+
+function clearForm(){
+  document.getElementById('f-name').value='';
+  document.getElementById('f-barcode').value='';
+  document.getElementById('f-note').value='';
+  document.getElementById('f-category').value=currentCategory||'عطارة';
+  document.getElementById('form-title').textContent='➕ إضافة صنف جديد';
+  document.getElementById('btn-cancel').classList.add('hidden');
+  resetImageField();
+  editId=null;
+}
+function editItem(id){
+  if(!isManager()){toast('غير مصرح');return;}
+  const it=items.find(x=>x.id===id);if(!it)return;
+  editId=id;
+  document.getElementById('f-category').value=it.category||'عطارة';
+  document.getElementById('f-name').value=it.name;
+  document.getElementById('f-barcode').value=it.barcode||'';
+  document.getElementById('f-note').value=it.note||'';
+  if(it.image){
+    currentImageData=it.image;
+    document.getElementById('image-preview').src=it.image;
+    document.getElementById('image-preview-wrap').classList.remove('hidden');
+  }else{
+    resetImageField();
+  }
+  document.getElementById('form-title').textContent='✏️ تعديل الصنف';
+  document.getElementById('btn-cancel').classList.remove('hidden');
+  switchView('add');
+}
+function cancelEdit(){
+  clearForm();
+  if(currentCategory) goBackTo('category', currentCategory);
+  else goBackTo('categories');
+}
+function delItem(id){
+  if(!isManager()){toast('غير مصرح');return;}
+  showConfirm('متأكد من حذف الصنف؟', function(){
+    items=items.filter(x=>x.id!==id);
+    try{saveItems();}catch(e){}
+    updateCategoryCounts();renderCategoryItems();toast('تم الحذف');
+  });
+}
+
+/* ============ أدوات التحميل ============ */
+function downloadBlob(blob, filename){
+  if(window.navigator && window.navigator.msSaveOrOpenBlob){
+    window.navigator.msSaveOrOpenBlob(blob, filename);
+    return;
+  }
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=filename;
+  a.style.display='none';
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(()=>{
+    try{document.body.removeChild(a);}catch(e){}
+    URL.revokeObjectURL(url);
+  },300);
+}
+
+/* ============ XLSX ============ */
+let xlsxReady=false;
+function setExcelStatus(state, msg){
+  const el=document.getElementById('excel-status');
+  if(!el)return;
+  el.className='status-line '+state;
+  el.textContent=msg;
+}
+function loadScript(src){
+  return new Promise((resolve,reject)=>{
+    const s=document.createElement('script');
+    s.src=src;
+    s.onload=()=>resolve(true);
+    s.onerror=()=>reject(new Error('load failed: '+src));
+    document.head.appendChild(s);
+  });
+}
+async function ensureXLSX(){
+  if(typeof XLSX!=='undefined' && XLSX.utils){xlsxReady=true;setExcelStatus('ok','✅ مكتبة Excel جاهزة');return true;}
+  const urls=[
+    'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js',
+    'https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js',
+    'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
+    'https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js'
+  ];
+  setExcelStatus('warn','⏳ جاري تحميل مكتبة Excel...');
+  for(const url of urls){
+    try{
+      await loadScript(url);
+      if(typeof XLSX!=='undefined' && XLSX.utils){
+        xlsxReady=true;
+        setExcelStatus('ok','✅ مكتبة Excel جاهزة');
+        return true;
+      }
+    }catch(e){console.warn('CDN failed:',url);}
+  }
+  xlsxReady=false;
+  setExcelStatus('warn','ℹ️ مكتبة Excel مش متاحة — استخدم CSV');
+  return false;
+}
+
+function exportExcel(){
+  if(!items.length){toast('مفيش أصناف للتصدير');return;}
+  if(xlsxReady && typeof XLSX!=='undefined' && XLSX.utils){
+    try{
+      const rows=items.map(it=>({
+        'القسم':it.category||'عطارة',
+        'اسم الصنف':it.name||'',
+        'الباركود':it.barcode||'',
+        'ملاحظات':it.note||''
+      }));
+      const ws=XLSX.utils.json_to_sheet(rows);
+      ws['!cols']=[{wch:10},{wch:30},{wch:18},{wch:30}];
+      const wb=XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb,ws,'الأصناف');
+      const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+      const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+      downloadBlob(blob,'attara-'+new Date().toISOString().slice(0,10)+'.xlsx');
+      toast('تم تصدير Excel ✅');
+      return;
+    }catch(err){
+      console.error('XLSX export error:',err);
+      toast('خطأ في xlsx — هصدّر CSV بدل منه');
+    }
+  }
+  exportCSV();
+}
+
+function exportCSV(){
+  if(!items.length){toast('مفيش أصناف للتصدير');return;}
+  const escapeCSV=s=>{
+    s=String(s||'');
+    if(s.includes(',')||s.includes('"')||s.includes('\n')||s.includes('\r')){
+      return '"'+s.replace(/"/g,'""')+'"';
+    }
+    return s;
+  };
+  const rows=[['القسم','اسم الصنف','الباركود','ملاحظات']];
+  items.forEach(it=>{
+    rows.push([it.category||'عطارة',it.name||'',it.barcode||'',it.note||'']);
+  });
+  const csv='\ufeff'+rows.map(r=>r.map(escapeCSV).join(',')).join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  downloadBlob(blob,'attara-'+new Date().toISOString().slice(0,10)+'.csv');
+  toast('تم تصدير CSV ✅');
+}
+
+function importFile(e){
+  const file=e.target.files[0];
+  if(!file)return;
+  const name=file.name.toLowerCase();
+  if(name.endsWith('.csv')){
+    importCSVFile(file);
+  }else if(name.endsWith('.xlsx')||name.endsWith('.xls')){
+    if(!xlsxReady || typeof XLSX==='undefined' || !XLSX.utils){
+      toast('مكتبة Excel مش متاحة. احفظ الملف كـ CSV وجرب تاني');
+      e.target.value='';
+      return;
+    }
+    importXLSXFile(file);
+  }else{
+    toast('صيغة الملف مش مدعومة');
+    e.target.value='';
+  }
+}
+
+function processParsedRows(parsed){
+  if(!parsed.length){toast('مفيش أصناف صالحة في الملف');return;}
+  showConfirm('هيتم استبدال '+items.length+' صنف بـ '+parsed.length+' صنف. متأكد؟', function(){
+    parsed.forEach((it,i)=>{
+      it.id=Date.now().toString()+'_'+i;
+      if(it.barcode){
+        const old=items.find(x=>x.barcode===it.barcode && x.image);
+        if(old && old.image) it.image=old.image;
+      }
+    });
+    items=parsed;
+    try{saveItems();}catch(e){toast('⚠️ مساحة التخزين امتلأت');}
+    updateCategoryCounts();
+    if(currentCategory)renderCategoryItems();
+    toast('تم استيراد '+parsed.length+' صنف ✅');
+    goBackTo('categories');
+  });
+}
+
+function mapRow(r){
+  const catRaw=String(r['القسم']||r['قسم']||r['category']||r['Category']||'').trim();
+  const category=(catRaw.includes('ياميش')||catRaw.toLowerCase().includes('yam'))?'ياميش':'عطارة';
+  const name=String(r['اسم الصنف']||r['الصنف']||r['الاسم']||r['name']||r['Name']||'').trim();
+  let barcode=String(r['الباركود']||r['باركود']||r['barcode']||r['Barcode']||'').trim();
+  barcode=barcode.replace(/\.0+$/,'').replace(/^[=+]/,'');
+  const note=String(r['ملاحظات']||r['سعر']||r['note']||r['Note']||'').trim();
+  return {category,name,barcode,note};
+}
+
+function importXLSXFile(file){
+  const reader=new FileReader();
+  reader.onload=function(ev){
+    try{
+      const wb=XLSX.read(new Uint8Array(ev.target.result),{type:'array'});
+      const ws=wb.Sheets[wb.SheetNames[0]];
+      const rows=XLSX.utils.sheet_to_json(ws,{raw:false,defval:''});
+      const parsed=rows.map(mapRow).filter(it=>it.name);
+      processParsedRows(parsed);
+    }catch(err){
+      console.error('XLSX import error:',err);
+      toast('ملف Excel غير صالح');
+    }
+  };
+  reader.onerror=()=>toast('خطأ في قراءة الملف');
+  reader.readAsArrayBuffer(file);
+}
+
+function importCSVFile(file){
+  const reader=new FileReader();
+  reader.onload=function(ev){
+    try{
+      let text=ev.target.result;
+      if(text.charCodeAt(0)===0xFEFF)text=text.slice(1);
+      const rows=parseCSV(text);
+      if(!rows.length){toast('الملف فاضي');return;}
+      const headers=rows[0].map(h=>String(h||'').trim());
+      const dataRows=rows.slice(1).filter(r=>r.some(c=>String(c||'').trim()));
+      const objects=dataRows.map(r=>{
+        const obj={};
+        headers.forEach((h,i)=>{obj[h]=r[i];});
+        return obj;
+      });
+      const parsed=objects.map(mapRow).filter(it=>it.name);
+      processParsedRows(parsed);
+    }catch(err){
+      console.error('CSV import error:',err);
+      toast('ملف CSV غير صالح');
+    }
+  };
+  reader.onerror=()=>toast('خطأ في قراءة الملف');
+  reader.readAsText(file,'UTF-8');
+}
+
+function parseCSV(text){
+  const result=[];
+  let row=[];
+  let cur='';
+  let inQuotes=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(inQuotes){
+      if(c==='"' && text[i+1]==='"'){cur+='"';i++;}
+      else if(c==='"'){inQuotes=false;}
+      else cur+=c;
+    }else{
+      if(c==='"')inQuotes=true;
+      else if(c===','){row.push(cur);cur='';}
+      else if(c==='\n'){row.push(cur);result.push(row);row=[];cur='';}
+      else if(c==='\r'){}
+      else cur+=c;
+    }
+  }
+  if(cur.length||row.length){row.push(cur);result.push(row);}
+  return result.filter(r=>r.some(c=>String(c||'').trim()));
+}
+
+/* ============ المستخدمين ============ */
+function renderUsers(){
+  if(!isDev())return;
+  const box=document.getElementById('users-list');
+  box.innerHTML=users.map(u=>`
+    <div class="card">
+      <div class="info">
+        <div class="name">${esc(u.name)} ${roleBadge(u.role)}</div>
+        <div class="bc">${esc(u.username)}</div>
+        <div class="note">${u.id===currentUser.id?'(أنت - لا يمكن حذفك)':''}</div>
+      </div>
+      <div class="actions">
+        ${u.id!==currentUser.id?`<button class="icon-btn del" onclick="delUser('${u.id}')">🗑️</button>`:''}
+        <button class="icon-btn" onclick="changePass('${u.id}')">🔑</button>
+      </div>
+    </div>`).join('');
+}
+function addUser(){
+  if(!isDev())return;
+  const username=document.getElementById('nu-username').value.trim().toLowerCase();
+  const name=document.getElementById('nu-name').value.trim();
+  const pass=document.getElementById('nu-pass').value;
+  const role=document.getElementById('nu-role').value;
+  if(!username||!name||!pass){toast('اكمل كل الحقول');return;}
+  if(users.some(u=>u.username===username)){toast('اسم المستخدم مستخدم بالفعل');return;}
+  users.push({id:Date.now().toString(),username,password:pass,name,role});
+  saveUsers();
+  document.getElementById('nu-username').value='';
+  document.getElementById('nu-name').value='';
+  document.getElementById('nu-pass').value='';
+  renderUsers();toast('تمت الإضافة ✅');
+}
+function delUser(id){
+  if(!isDev())return;
+  if(id===currentUser.id){toast('مش هتقدر تحذف نفسك');return;}
+  showConfirm('حذف المستخدم؟', function(){
+    users=users.filter(u=>u.id!==id);saveUsers();renderUsers();toast('تم الحذف');
+  });
+}
+function changePass(id){
+  if(!isDev())return;
+  const u=users.find(x=>x.id===id);if(!u)return;
+  const np=prompt('كلمة السر الجديدة لـ '+u.name+':','');
+  if(!np||np.length<4){toast('لازم 4 حروف على الأقل');return;}
+  u.password=np;saveUsers();toast('تم تغيير الباسورد');
+}
+function resetAllData(){
+  if(!isDev())return;
+  showConfirm('هيتم مسح كل البيانات (أصناف + مستخدمين). اكتب كلمة سرك للتأكيد:', function(pwd){
+    if(pwd!==currentUser.password){toast('الباسورد غلط');return;}
+    localStorage.removeItem(K_ITEMS);
+    localStorage.removeItem(K_USERS);
+    localStorage.removeItem(K_SESSION);
+    location.reload();
+  }, {title:'⚠️ مسح كل البيانات', requirePassword:true});
+}
+
+/* ============ تشغيل ============ */
+document.getElementById('cat-search').addEventListener('input',renderCategoryItems);
+
+document.getElementById('f-barcode').addEventListener('blur', function(){
+  const barcode=this.value.trim();
+  if(!barcode) return;
+  const dup=items.find(x=>x.barcode===barcode && x.id!==editId);
+  if(dup) toast('⚠️ الباركود ده مسجل للصنف: '+dup.name);
+});
+
+renderHeader();renderTabs();updateCategoryCounts();
+
+/* ============ تهيئة التنقل الأولي ============ */
+(function initNavigation(){
+  let initialView = 'categories';
+  let initialCategory = null;
+
+  const hash = location.hash;
+  if(hash && hash.startsWith('#v=')){
+    const parts = hash.substring(1).split('&'); // نشيل الـ # بس
+    parts.forEach(p => {
+      const idx = p.indexOf('=');
+      if(idx < 0) return;
+      const key = p.substring(0, idx);
+      const val = decodeURIComponent(p.substring(idx + 1));
+      if(key === 'v') initialView = val;
+      if(key === 'c') initialCategory = val;
+    });
+  }
+
+  // تحقق
+  if(ALL_VIEWS.indexOf(initialView) < 0) initialView = 'categories';
+  if(initialView === 'add' && !isManager()) initialView = 'login';
+  if(initialView === 'users' && !isDev()) initialView = 'categories';
+  if(initialView === 'category' && !initialCategory) initialView = 'categories';
+  if(initialView === 'categories') initialCategory = null;
+
+  currentView = initialView;
+  currentCategory = initialCategory;
+
+  const newHash = buildHash(initialView, initialCategory);
+  try{
+    history.replaceState({view: initialView, category: initialCategory}, '', newHash);
+  }catch(e){ console.warn('history error', e); }
+
+  applyView(initialView, initialCategory);
+})();
+
+ensureXLSX();
+</script>
+</body>
+</html>
